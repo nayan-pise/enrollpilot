@@ -2,22 +2,42 @@
 Student lead CRM and sales dashboard for edtech teams (prototype, fictional demo data).
 
 ## Features
-Dashboard, lead add/edit/delete/search, transparent weighted lead scoring (not an ML model),
-follow-ups due, communication history, segments, AI message drafts.
+- Dashboard with KPIs, pipeline stages, lead sources, and sales team breakdown
+- Lead add/edit/delete, live search, score & status filters, CSV download/copy
+- Transparent weighted lead scoring (not an ML model)
+- Follow-ups due view and per-lead communication history
+- Segments and conversion insights
+- AI message drafts (optional OpenAI integration; shows Demo mode notice without key)
+- Mobile-responsive layout and `/health` check endpoint
 
 ## Stack
-FastAPI, SQLite, HTML/CSS/JavaScript, OpenAI API (optional).
+FastAPI, SQLite (WAL mode), HTML/CSS/JavaScript, OpenAI API (optional).
 
-## Run
-    python -m venv .venv
-    source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
-    pip install -r requirements.txt
-    export APP_PASSWORD=choose-one   # PowerShell: $env:APP_PASSWORD="choose-one"
-    export OPENAI_API_KEY=your-key   # optional; PowerShell: $env:OPENAI_API_KEY="your-key"
-    uvicorn app:app --reload
+## Run Locally
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1        # macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+$env:APP_PASSWORD="choose-one"    # macOS/Linux: export APP_PASSWORD=choose-one
+$env:OPENAI_API_KEY="your-key"    # optional
+uvicorn app:app --reload
+```
 
-Open http://127.0.0.1:8000. Any username works, with your APP_PASSWORD.
+Open http://127.0.0.1:8000. Any username works, with your `APP_PASSWORD`.
+
+## Deploy Live (Render)
+1. Push this repo to GitHub.
+2. On [Render](https://render.com), click **New +** → **Blueprint** (auto-reads `render.yaml`) or **Web Service**:
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn app:app --host 0.0.0.0 --port $PORT`
+   - **Health Check Path:** `/health`
+3. Set environment variables (see `.env.example`):
+   - `APP_PASSWORD` (required)
+   - `OPENAI_API_KEY` (optional)
+   - `OPENAI_MODEL` (optional, default `gpt-4o-mini`)
 
 ## Limits
-One shared password, no user roles. Each save replaces all leads, so use one editor at a time.
-Nothing is sent by email, SMS or WhatsApp. No GTM or market research module yet.
+- One shared password, no user roles.
+- Each save replaces all leads, so use one editor at a time.
+- On free hosting tiers with ephemeral storage, SQLite changes reset on restart/redeploy and re-seed demo data. For persistent storage, mount a disk (set `DB_PATH`) or migrate to a hosted database.
+- Nothing is sent automatically by email, SMS, or WhatsApp.
